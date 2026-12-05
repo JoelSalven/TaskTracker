@@ -1,4 +1,5 @@
 package com.example.tasktrack
 
-class taskModel {
-}
+class TaskModel(
+    var taskName: String
+)
