@@ -1,4 +1,4 @@
-package com.example.tasktrack
+package com.joelS.tasktrack
 
 import android.os.Bundle
 import android.view.Gravity
@@ -12,10 +12,15 @@ import android.widget.PopupWindow
 import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.room.Room
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var gridView: GridView
+    private lateinit var dao: TaskDao
+    private lateinit var adapter: TaskAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,28 +29,34 @@ class MainActivity : AppCompatActivity() {
         val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
 
-        val editButton: Button = findViewById(R.id.editButton)
-
-        editButton.setOnClickListener { view ->
+        val addButton: Button = findViewById(R.id.addButton)
+        addButton.setOnClickListener { view ->
             showEditPopup(view)
         }
 
-        // Grid that shows the items (tasks) Input text. Later needs to be able to add and remove
-        // certain items from the list. Also cloud sync mby? list.add example at the moment
+        // Create database and get DAO
+        val db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "tasktracker-db"
+        ).build()
+        dao = db.taskDao()
+
+        // Grid that shows the tasks
         gridView = findViewById(R.id.taskGrid)
-        val list = ArrayList<TaskModel>()
-
-        list.add(TaskModel("Tiskaus"))
-        list.add(TaskModel("Pyykkaus"))
-        list.add(TaskModel("Palaveri"))
-        list.add(TaskModel("Treeni"))
-        list.add(TaskModel("Treffit"))
-        //list.add(taskModel(findViewByID(R.id.newTaskText)))
-
-        val adapter = TaskAdapter(this,list)
+        adapter = TaskAdapter(this, ArrayList()) { task, isChecked ->
+            lifecycleScope.launch {
+                dao.update(task.copy(done = isChecked))
+            }
+        }
         gridView.adapter = adapter
 
-
+        lifecycleScope.launch {
+            dao.getAll().collect { list ->
+                adapter.clear()
+                adapter.addAll(list)
+            }
+        }
 
     }
 
@@ -58,16 +69,15 @@ class MainActivity : AppCompatActivity() {
         // create the popup window
         val width = LinearLayout.LayoutParams.MATCH_PARENT
         val height = LinearLayout.LayoutParams.MATCH_PARENT
-        val focusable = true // lets taps outside the popup also dismiss it
+        val focusable = true
         val popupWindow = PopupWindow(popupView, width, height, focusable)
 
-        // register with instance
+        // register views from the popup
         val newTaskText: EditText = popupView.findViewById(R.id.newTaskText)
-
-        //also register the submit button
         val saveButton: Button = popupView.findViewById(R.id.saveButton)
+        val cancelButton: Button = popupView.findViewById(R.id.cancelButton)
 
-
+        //Saves the task and adds it to the list
         saveButton.setOnClickListener {
             val enteredData: String = newTaskText.text.toString()
 
@@ -75,30 +85,22 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(applicationContext, "Please enter a task", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(applicationContext, enteredData, Toast.LENGTH_SHORT).show()
-                addTask(enteredData) // KESKEN
-
+                lifecycleScope.launch {
+                    dao.insert(TaskModel(title = enteredData))
+                }
+                popupWindow.dismiss()
             }
         }
 
         // show the popup window
-        //which view you pass in doesn't matter, it is only used for the window token
         popupWindow.showAtLocation(findViewById(android.R.id.content),
             Gravity.CENTER, 0, 0)
 
         //dismiss the popup window when touched. Currently Tapping anywhere closes.
-        popupView.setOnTouchListener { _, _ ->
+        cancelButton.setOnClickListener {
             popupWindow.dismiss()
-            true
         }
 
-
-
-
-    }
-
-    private fun addTask(text: String) {
-        tasks.add(text)
-        TaskAdapter.notifyDataSetChanged() // refresh grid  KESKEN
     }
 
 }

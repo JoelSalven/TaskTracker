@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity"
+    tools:context="com.joelS.tasktrack.MainActivity"
     android:orientation="vertical"
     android:gravity="center_horizontal">
 
@@ -15,6 +15,7 @@
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -27,13 +28,14 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/colorPrimary"
+                android:background="@color/darkGrey"
                 android:minHeight="?attr/actionBarSize"
                 android:theme="?attr/actionBarTheme"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:title="Task Tracker" />
+                app:title="Task Tracker"
+                app:titleTextColor="@color/white"/>
 
             <ImageView
                 android:id="@+id/imageView"
@@ -50,8 +52,6 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-
-
     <GridView
         android:id="@+id/taskGrid"
         android:layout_width="match_parent"
@@ -60,22 +60,14 @@
         tools:listitem="@layout/task_layout"/>
 <!-- opens add_tasks_layout so you can quickly add tasks-->
     <Button
-        android:id="@+id/editButton"
-        android:text="Edit"
+        android:id="@+id/addButton"
+        android:text="@string/button_add"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
-        app:layout_constraintBottom_toTopOf="@id/textView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="To be a great TaskTracker app"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"/>
+
 
 </LinearLayout>

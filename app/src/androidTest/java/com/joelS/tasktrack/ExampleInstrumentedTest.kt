@@ -1,4 +1,4 @@
-package com.example.tasktrack
+package com.joelS.tasktrack
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
