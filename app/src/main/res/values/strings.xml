@@ -11,6 +11,5 @@
     <string name="button_cancel">Cancel</string>
     <string name="nav_home">Home</string>
     <string name="temp">WIP</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="tasks_status">%1$d / %2$d completed</string>
 </resources>
